@@ -148,9 +148,11 @@ class EvalSessionTest {
         var exporter = InMemorySpanExporter.create();
         EvalSession session = session();
 
-        String output = session.answer("Why is C1037 risky?", EvalTrace.forTest(exporter));
+        EvalTrace trace = EvalTrace.forTest(exporter);
+        String output = session.answer("Why is C1037 risky?", trace);
 
         assertTrue(output.contains("C1037 received four cash deposits."), output);
+        assertTrue(trace.delivered(), "the Input's spans are sent in one batch before the reply");
         List<SpanData> spans = exporter.getFinishedSpanItems();
         var chats = spans.stream().filter(s -> "chat".equals(attr(s, "gen_ai.operation.name"))).toList();
         assertEquals(2, chats.size(), spans.toString());

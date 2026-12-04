@@ -7,6 +7,19 @@ TraceWise `CLAUDE.md` is NOT loaded automatically: read it explicitly. The Stage
 
 ## 0. NEXT SESSION STARTS HERE
 
+**STAGE 3 (due 2026-12-15) IN PROGRESS.** Instructions: `~/Desktop/Stage3-Instruction.zip` (Stage3-Instruction.pdf,
+KUMA-Java.zip). Kian: the instructor allows Claude Code instead of Codex (ask Kian for that message to cite).
+Done 2026-12-04: `eval` module (`tracewise-eval.jar --eval-session`, `EvalSession`, `TracingLLMClient` decorator,
+`EvalTrace` batching spans per Input, `EvalSeed` building the start database from replays), `kuma/` (course runner
+files, Java 21 Dockerfile, `build.sh`, `requirement.md` with BR-01 to BR-08). `./kuma/build.sh` builds the image
+`java-agent-eval:tracewise`; preflight with `TRACEWISE_LLM=replay` PASSES with 9 spans, 3 model and 5 tool records.
+NEXT: (1) KUMA key: create at defuzex.ai (Kian's course login; he said it may be created by Claude and destroyed
+later), run `kuma strategies list --output catalog.json`, set the real Strategy Group id/version in requirement.md;
+(2) Anthropic key from Kian (he gives it when asked), live preflight with a follow-up question; (3) 10 official runs
+(`KUMA_MAX_STEPS=3`), save results/run_<id>-case.json and run_<id>.json, publish redacted evidence under
+docs/stage3/evidence; (4) JaCoCo coverage + test-to-class table; (5) ten case reviews, fixes, retest; (6)
+stage3-report (sections 1 to 5). Never put the KUMA or Anthropic key in files, chat output or commits.
+
 0. **DONE 2026-11-20: the course's three requests (deadline Nov 24).** (a) Videos re-recorded with the agent LIVE on
    Claude Haiku 5.5 (no replay): GUI https://youtu.be/3QKfelFMLBc (8:24), CLI https://youtu.be/HB1PoeIIGe8 (10:05); the
    replay videos of Nov 5 are superseded. (b) Standalone CLI: `java -jar cli/target/tracewise.jar --input task.txt`

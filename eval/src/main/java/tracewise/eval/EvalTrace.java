@@ -5,7 +5,7 @@ import io.opentelemetry.exporter.otlp.http.trace.OtlpHttpSpanExporter;
 import io.opentelemetry.sdk.common.CompletableResultCode;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
-import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import io.opentelemetry.sdk.trace.export.BatchSpanProcessor;
 import io.opentelemetry.sdk.trace.export.SpanExporter;
 import java.time.Duration;
 import java.util.Collection;
@@ -28,7 +28,9 @@ final class EvalTrace implements AutoCloseable {
     private EvalTrace(SpanExporter delegate) {
         this.exporter = delegate == null ? null : new CheckedExporter(delegate);
         this.provider = exporter == null ? null
-                : SdkTracerProvider.builder().addSpanProcessor(SimpleSpanProcessor.create(exporter)).build();
+                // one batch per Input, sent by delivered(): a span per request overran the exporter's thread pool
+                : SdkTracerProvider.builder().addSpanProcessor(BatchSpanProcessor.builder(exporter)
+                        .setScheduleDelay(Duration.ofMinutes(10)).setMaxExportBatchSize(512).build()).build();
     }
 
     /** The runner's settings: endpoint, http/protobuf, and an "Authorization=Bearer ..." header for the exporter only. */
@@ -47,7 +49,7 @@ final class EvalTrace implements AutoCloseable {
         return new EvalTrace(OtlpHttpSpanExporter.builder()
                 .setEndpoint(endpoint)
                 .addHeader("Authorization", headers.substring(prefix.length()))
-                .setTimeout(Duration.ofSeconds(3))
+                .setTimeout(Duration.ofSeconds(10))
                 .build());
     }
 
@@ -65,9 +67,9 @@ final class EvalTrace implements AutoCloseable {
         if (provider == null) {
             return false;
         }
-        boolean flushed = provider.forceFlush().join(4, TimeUnit.SECONDS).isSuccess();
+        boolean flushed = provider.forceFlush().join(12, TimeUnit.SECONDS).isSuccess();
         return flushed && !exporter.exports.isEmpty()
-                && CompletableResultCode.ofAll(exporter.exports).join(4, TimeUnit.SECONDS).isSuccess();
+                && CompletableResultCode.ofAll(exporter.exports).join(12, TimeUnit.SECONDS).isSuccess();
     }
 
     @Override
