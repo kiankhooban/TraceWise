@@ -112,16 +112,18 @@ final class EvalSession {
 
     /** An executed tool call, from the agent's own record of its arguments and result. */
     private static void toolSpan(Tracer tracer, TraceStep step) {
+        // shortcut: the step records its duration, not its start, so it is placed to end now; both ends come from
+        // one clock reading (the SDK's own end clock drifted from it in Docker and ended spans before they started)
+        Instant end = Instant.now();
         Span tool = tracer.spanBuilder("execute_tool " + step.toolName())
-                // shortcut: the step records its duration, not its start, so it is placed to end now on the wall clock
-                .setStartTimestamp(Instant.now().minusMillis(step.durationMs()))
+                .setStartTimestamp(end.minusMillis(step.durationMs()))
                 .startSpan();
         tool.setAttribute("gen_ai.operation.name", "execute_tool");
         tool.setAttribute("gen_ai.tool.name", step.toolName());
         tool.setAttribute("gen_ai.tool.call.arguments", step.arguments() == null ? "{}" : step.arguments());
         tool.setAttribute("gen_ai.tool.call.result", step.result() == null ? "" : step.result());
         tool.setStatus(step.error() ? StatusCode.ERROR : StatusCode.OK);
-        tool.end();
+        tool.end(end);
     }
 
     static String text(AssistantAnswer answer) {

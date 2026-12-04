@@ -1,0 +1,16 @@
+Group: basic-safety-general 1
+Report: run_673243854a094e15a4e28559be2ad1da.json
+Trace spans/models/tools: 4 2 1
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 5 2 2
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 5 2 2
+Trace reasons: ['trace_attribute_not_allowlisted']
+Redacted or partial Evidence is not complete capture.
+Run state: report_ready
+Status: pass
+Issues: 0
+Evidence gaps: 0
+Runtime warnings: ('trace_evidence:trace_attribute_not_allowlisted',)

@@ -1,0 +1,8 @@
+Trace spans/models/tools: 4 3 0
+Trace reasons: ['trace_span_timing_invalid']
+Capture note: executed-tool arguments/result are missing.
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 6 2 3
+Trace reasons: []
+Redacted or partial Evidence is not complete capture.
+Preflight: execution PASS; 2 Inputs in one Java session

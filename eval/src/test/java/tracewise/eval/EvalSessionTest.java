@@ -217,6 +217,26 @@ class EvalSessionTest {
     }
 
     @Test
+    void aToolSpanLastsExactlyItsRecordedDuration() throws Exception {
+        // Stage 3 retest in Docker: the start came from the wall clock and the end from the SDK's clock; they drifted,
+        // so KUMA dropped three tool spans as trace_span_timing_invalid (end before start). The step records whole
+        // milliseconds, so a span timed from it alone lasts a whole number of milliseconds and never ends early.
+        model.then(AgentRunnerTest.toolCall("account_history", "{\"account_id\":\"C1037\"}"))
+                .then(AgentRunnerTest.answer(ANSWER.formatted("C1037 received four cash deposits.")));
+        var exporter = InMemorySpanExporter.create();
+        EvalTrace trace = EvalTrace.forTest(exporter);
+
+        session().answer("Why is C1037 risky?", trace);
+        trace.delivered();
+
+        SpanData tool = exporter.getFinishedSpanItems().stream()
+                .filter(s -> "execute_tool".equals(attr(s, "gen_ai.operation.name"))).findFirst().orElseThrow();
+        long nanos = tool.getEndEpochNanos() - tool.getStartEpochNanos();
+        assertTrue(nanos >= 0, "ends before it starts: " + nanos);
+        assertEquals(0, nanos % 1_000_000, "not timed from the recorded duration alone: " + nanos);
+    }
+
+    @Test
     void theStartingDatabaseHasTheSampleDataTheRulesAndTheTriagedCases() throws Exception {
         Path seed = dir.resolve("seed.db");
 
