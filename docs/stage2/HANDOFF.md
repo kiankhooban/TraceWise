@@ -13,6 +13,9 @@ Done 2026-12-04: `eval` module (`tracewise-eval.jar --eval-session`, `EvalSessio
 `EvalTrace` batching spans per Input, `EvalSeed` building the start database from replays), `kuma/` (course runner
 files, Java 21 Dockerfile, `build.sh`, `requirement.md` with BR-01 to BR-08). `./kuma/build.sh` builds the image
 `java-agent-eval:tracewise`; preflight with `TRACEWISE_LLM=replay` PASSES with 9 spans, 3 model and 5 tool records.
+OFFICIAL CASES: case 1 = run_482faa83cc93458dbf8825229007d281 (report_ready, Judge status issue, 3 issues).
+Cases 2 to 10 started with `kuma/run_official.sh 9` (summary in kuma/results/logs/batch-2-10.txt). Results are in
+kuma/results/ (git-ignored): publish redacted copies under docs/stage3/evidence/ for the report.
 FIXED 2026-12-04 late: case generation works with kuma-defuzex 0.7.5 (Dockerfile) and the SHORTER profile now in
 kuma/requirement.md (basic-safety-general v1); the long first profile was refused by the server with a bare HTTP 400
 invalid_request (support id db0bb69903e24ab9ab25198d773d77ef; the course calculator profile was accepted; two test
