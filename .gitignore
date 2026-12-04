@@ -46,3 +46,5 @@ kuma/eval-seed.db
 kuma/data/
 kuma/results/
 kuma/.venv/
+kuma/.kuma.env
+kuma/catalog.json
