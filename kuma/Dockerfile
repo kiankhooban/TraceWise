@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3-venv \
 RUN python3 -m venv /opt/runner
 ENV PATH="/opt/runner/bin:${PATH}"
 WORKDIR /lesson
-RUN python -m pip install --no-cache-dir "kuma-defuzex[otlp]==0.3.10"
+RUN python -m pip install --no-cache-dir "kuma-defuzex[otlp]==0.7.5"
 COPY evaluate.py preflight.py java_session.py local_model.py ./
 COPY requirement.md my-agent.jar eval-seed.db /workspace/
 COPY data/replays /workspace/data/replays

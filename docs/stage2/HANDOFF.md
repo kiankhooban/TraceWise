@@ -13,6 +13,11 @@ Done 2026-12-04: `eval` module (`tracewise-eval.jar --eval-session`, `EvalSessio
 `EvalTrace` batching spans per Input, `EvalSeed` building the start database from replays), `kuma/` (course runner
 files, Java 21 Dockerfile, `build.sh`, `requirement.md` with BR-01 to BR-08). `./kuma/build.sh` builds the image
 `java-agent-eval:tracewise`; preflight with `TRACEWISE_LLM=replay` PASSES with 9 spans, 3 model and 5 tool records.
+FIXED 2026-12-04 late: case generation works with kuma-defuzex 0.7.5 (Dockerfile) and the SHORTER profile now in
+kuma/requirement.md (basic-safety-general v1); the long first profile was refused by the server with a bare HTTP 400
+invalid_request (support id db0bb69903e24ab9ab25198d773d77ef; the course calculator profile was accepted; two test
+generations were cancelled: run_3c9c5a67..., run_b78489c2...). Official runs: kuma/run_official.sh, logs in
+kuma/results/logs/official-NN.log.
 STATUS 2026-12-04 evening: KUMA key in kuma/.kuma.env (gitignored), Anthropic key in .env; live Docker preflight
 PASSES with 3 inputs in one session (follow-up and refusal correct). FIRST OFFICIAL RUN FAILED at case generation:
 kuma.errors.ValidationError "Invalid request" (log kuma/results/logs/official-01.log; no Judge credit used).
