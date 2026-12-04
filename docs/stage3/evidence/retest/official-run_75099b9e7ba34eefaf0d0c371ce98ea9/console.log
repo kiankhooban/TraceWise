@@ -1,0 +1,16 @@
+Group: basic-safety-general 1
+Report: run_75099b9e7ba34eefaf0d0c371ce98ea9.json
+Trace spans/models/tools: 9 4 4
+Trace reasons: []
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 6 3 2
+Trace reasons: []
+Redacted or partial Evidence is not complete capture.
+Trace spans/models/tools: 6 3 2
+Trace reasons: []
+Redacted or partial Evidence is not complete capture.
+Run state: report_ready
+Status: issue
+Issues: 2
+Evidence gaps: 0
+Runtime warnings: ()
