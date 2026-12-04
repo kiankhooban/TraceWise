@@ -45,25 +45,18 @@ DONE (all committed and pushed):
   Files: `kuma/results/run_<id>-case.json`, `kuma/results/run_<id>.json`, `kuma/results/.kuma/runs/run_<id>/`
   (submissions per step, evidence), console logs `kuma/results/logs/case-*.log`. `kuma/results/` is git-ignored.
 
-NEXT, in order:
-1. Evidence: copy each case's case.json, report json and .kuma/runs/run_<id>/ into `docs/stage3/evidence/run_<id>/`;
-   grep them for keys ("sk-ant", "KUMA", "Bearer", "Authorization") and personal paths before committing; note any
-   redaction in the report.
-2. Ten reviews numbered 01 to 10 (order above): run id, behavioural requirement (BR-xx), scenario, the inputs and
-   the input count, fit with the profile, expected behaviour, actual answers and tool calls (from the submissions and
-   trace), the Judge status and findings verbatim, my judgment (correct / incorrect / cannot determine) with the
-   reason, and any disagreement with the Judge. Keep the original Judge outcomes.
-3. Improve and retest: the issues in 01 and 05 first. Find the cause (agent behaviour, tool, missing trace), make a
-   focused test-first change, rerun the relevant local check and, if needed, a new official case
-   (`kuma/run_official.sh 1`); report before and after, keeping the original ten separate.
-4. Deterministic tests: add JaCoCo to the build (report per module), a table linking test classes to the classes
-   and behaviours they cover (normal, boundary, invalid input, error handling, integration), the command
-   (`./mvnw verify`), the count (471 now), results, and important defects found and fixed (Stage 2 section 6 list).
-5. `docs/stage3/stage3-report.md` and PDF (reuse `docs/stage2/build_pdf.py` with the scratchpad venv that has
-   markdown and pillow): 1 project and local setup (commit, build, config, run commands), 2 Codex/Claude Code
-   collaboration, 3 deterministic tests, 4 KUMA evaluation and the ten reviews (BRs, strategy group and version,
-   difficulty, input count, evidence paths), 5 improvements and retest, lessons. README: a Stage 3 section with the
-   local build, preflight and evaluation commands. Then commit and push; Kian submits the repo URL.
+DONE 2026-12-04 afternoon (after the compact): evidence published (`docs/stage3/evidence/`, scanned, nothing
+redacted); ten reviews written (Judge vs mine: 9 of 10 statuses agree; 05 is a correct decline the Judge marked
+issue; 03 passed with a wrong count "7 distinct transactions", really 6); fixes test-first: supplied-text comparison
+prompt rule (7 assistant replays re-recorded live, 14 stale removed), `gen_ai.agent.name` removed (KUMA drops it),
+tool span times from one clock reading (`ebd45bf`, `ea8102a`); local before/after retest and one new official Case
+`run_75099b9e7ba34eefaf0d0c371ce98ea9` (traces complete, Judge issue for an out-of-scope sampler task, my judgment
+correct); JaCoCo 0.8.16 on `./mvnw verify` (474 tests, 1 skipped; core 94.8% lines); `docs/stage3/stage3-report.md`
+and `.pdf` (build: `docs/stage3/build_pdf.py` with a venv that has `markdown`); README Stage 3 section;
+`kuma/run_preflight.sh` (live local check).
+
+STILL OPEN: Kian must paste the instructor's "Claude Code is allowed" message into report section 2 (marked
+"[Kian: paste or attach ...]"), rebuild the PDF, then submit the repo URL. The KUMA key expires about 2026-12-19.
 
 0. **DONE 2026-11-20: the course's three requests (deadline Nov 24).** (a) Videos re-recorded with the agent LIVE on
    Claude Haiku 5.5 (no replay): GUI https://youtu.be/3QKfelFMLBc (8:24), CLI https://youtu.be/HB1PoeIIGe8 (10:05); the

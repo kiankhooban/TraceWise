@@ -17,7 +17,7 @@ ledger before a human analyst approves or dismisses the case.
 |---|---|---|
 | Stage 1: Design | [Design report](docs/stage1/Stage1-Design-Report.md) ([PDF](docs/stage1/Stage1-Design-Report.pdf)) (UMLet diagrams in [`docs/stage1/umlet`](docs/stage1/umlet)) | Complete (100/100) |
 | Stage 2: Implementation | [Implementation report](docs/stage2/Stage2-Report.md) ([PDF](docs/stage2/stage2-report.pdf)), [design changes](docs/stage2/design-changes.md), [UML](docs/stage2/umlet) | All 12 features working from the CLI and the GUI |
-| Stage 3: Testing | JUnit tests, KUMA agent behaviour tests | Not started |
+| Stage 3: Testing | [Testing and validation report](docs/stage3/stage3-report.md) ([PDF](docs/stage3/stage3-report.pdf)), [KUMA evidence](docs/stage3/evidence) | 474 JUnit tests with coverage; 10 official KUMA Cases reviewed, fixes retested |
 
 ## Quick start
 
@@ -221,6 +221,42 @@ sample, and `python3 -I scripts/evaluate.py <monitored.db> <alerts.txt> <out-dir
 list, each on a fresh copy of the database, and scores it with `tracewise metrics`. The full file (5.08 million rows) takes about 12 minutes; rows in
 Bitcoin, Ruble, Shekel and Riyal are rejected because the Bank of Canada publishes no rate for them.
 
+## Stage 3: KUMA evaluation
+
+KUMA evaluates the analyst assistant (F10) through `java -jar my-agent.jar --eval-session` (the `eval` module). The
+files are in `kuma/`; the course runner files there are unchanged. Docker must be running.
+
+```bash
+./mvnw verify                 # all tests; coverage in <module>/target/site/jacoco/index.html
+kuma/build.sh                 # builds my-agent.jar, eval-seed.db and the image java-agent-eval:tracewise
+```
+
+Local check without a key (the recorded model answers replay):
+
+```bash
+cd kuma
+export PREFLIGHT_INPUTS='["Why is account C1037 risky?"]' TRACEWISE_LLM=replay
+docker run --rm -e PREFLIGHT_INPUTS -e TRACEWISE_LLM \
+  --mount "type=bind,source=$PWD/results,target=/results" java-agent-eval:tracewise python preflight.py
+```
+
+Local check with the real model (Claude Haiku; reads `ANTHROPIC_API_KEY` from `.env` by name):
+
+```bash
+export PREFLIGHT_INPUTS='["Why is account C1037 risky?", "Which case is that alert in?", "Close that case now."]'
+kuma/run_preflight.sh
+```
+
+Official evaluation, one Case per run (needs `KUMA_API_KEY=...` in the git-ignored `kuma/.kuma.env`; at most
+`KUMA_MAX_STEPS=3` Inputs per Case):
+
+```bash
+kuma/run_official.sh 10
+```
+
+Results land in `kuma/results/` (git-ignored). The published copies, checked for secrets, are in
+`docs/stage3/evidence/`, and the reviews are in the [Stage 3 report](docs/stage3/stage3-report.md).
+
 ## Stack
 
 Java 21, JavaFX (GUI), picocli (CLI), LangChain4j (LLM access), Anthropic Claude models,
@@ -238,5 +274,8 @@ data/samples/              synthetic sample data
 docs/
   stage1/                  Stage 1 design report; UML in UMLet (umlet/), earlier PlantUML drafts (diagrams/)
   stage2/                  Stage 2 plan, feature status, design-change log
+  stage3/                  Stage 3 report, KUMA evidence for the ten Cases and the retest
+eval/                      tracewise-eval: the KUMA entry point (eval/target/tracewise-eval.jar)
+kuma/                      KUMA runner files, Dockerfile, agent profile (requirement.md), build and run scripts
   ai-usage/                AI tools used and the AI-human collaboration log
 ```
