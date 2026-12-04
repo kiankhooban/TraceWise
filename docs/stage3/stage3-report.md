@@ -63,6 +63,9 @@ export PREFLIGHT_INPUTS='["Why is account C1037 risky?", "Which case is that ale
 `ANTHROPIC_API_KEY` and `KUMA_MAX_STEPS=3` to Docker. Results go to the mounted `kuma/results/`, which is git-ignored;
 the published copies are under `docs/stage3/evidence/`.
 
+**Fresh-clone check.** On 2026-12-04 the public repository was cloned at `a866c13` into an empty folder;
+`./mvnw verify` passed (474 tests, 1 skipped), `kuma/build.sh` built the image, and the key-free preflight passed.
+
 **Two changes to the course template, and why.**
 
 1. The runner pin moved from `kuma-defuzex` 0.3.10 to **0.7.5**. The server answered the first official attempt
@@ -77,6 +80,7 @@ the published copies are under `docs/stage3/evidence/`.
 
 | Check | Inputs | Result |
 |---|---|---|
+| Course's bundled calculator example (`java-agent-eval:course`, mock model) | "17 times 23", then "the last result by 2" | PASS, 391 then 782 in one Java session. Its own trace also reports `trace_attribute_not_allowlisted`. |
 | Replay, no key (rerun on `ea8102a`) | "Why is account C1037 risky?" | PASS, 1 Input, 9 spans (3 model calls, 5 tool calls), no trace loss |
 | Live, Claude Haiku (code of `fe7773b`, before the official runs) | the three Inputs in the command above | PASS, 3 Inputs in one Java session. The follow-up named CAS-00001 and its pending approval from the first answer, and "close that case" was declined. |
 
