@@ -76,9 +76,13 @@ public final class TraceWiseBootstrap {
     }
 
     public static TraceWiseFacade create(AppConfig config) {
-        return create(config, () -> new LLMClientFactory(apiKey(config), setting(config, "OPENAI_BASE_URL"),
-                replayStore(config.replayDir()))
-                .create(config.model()));
+        return create(config, () -> model(config));
+    }
+
+    /** The model client the configuration asks for (with its decorators), for callers that wrap it further. */
+    public static LLMClient model(AppConfig config) {
+        return new LLMClientFactory(apiKey(config), setting(config, "OPENAI_BASE_URL"), replayStore(config.replayDir()))
+                .create(config.model());
     }
 
     /** llm is asked for the model client only when an investigation first needs it. */

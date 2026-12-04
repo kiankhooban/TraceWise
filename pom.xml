@@ -17,6 +17,7 @@
     <module>core</module>
     <module>cli</module>
     <module>gui</module>
+    <module>eval</module>
   </modules>
 
   <properties>

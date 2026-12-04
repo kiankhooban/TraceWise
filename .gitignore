@@ -39,3 +39,10 @@ tools/umlet/
 /audit.csv
 /reports/
 /shots/
+
+# KUMA (Stage 3): built by kuma/build.sh; results are published by hand under docs/stage3/evidence
+kuma/my-agent.jar
+kuma/eval-seed.db
+kuma/data/
+kuma/results/
+kuma/.venv/
