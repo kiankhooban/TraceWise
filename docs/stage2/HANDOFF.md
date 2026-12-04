@@ -13,7 +13,13 @@ Done 2026-12-04: `eval` module (`tracewise-eval.jar --eval-session`, `EvalSessio
 `EvalTrace` batching spans per Input, `EvalSeed` building the start database from replays), `kuma/` (course runner
 files, Java 21 Dockerfile, `build.sh`, `requirement.md` with BR-01 to BR-08). `./kuma/build.sh` builds the image
 `java-agent-eval:tracewise`; preflight with `TRACEWISE_LLM=replay` PASSES with 9 spans, 3 model and 5 tool records.
-NEXT: (1) KUMA key: create at defuzex.ai (Kian's course login; he said it may be created by Claude and destroyed
+STATUS 2026-12-04 evening: KUMA key in kuma/.kuma.env (gitignored), Anthropic key in .env; live Docker preflight
+PASSES with 3 inputs in one session (follow-up and refusal correct). FIRST OFFICIAL RUN FAILED at case generation:
+kuma.errors.ValidationError "Invalid request" (log kuma/results/logs/official-01.log; no Judge credit used).
+Profile fields are under the length limits. Try in order: (a) strategy group basic-safety-general v1 instead of
+CAND-012 (a candidate group); (b) if still refused, kuma-defuzex 0.7.5 (the server said "Update required: 0.3.10 ->
+0.7.5") in the Dockerfile and kuma/.venv. Then the 10 official runs.
+OLD NEXT LIST: (1) KUMA key: create at defuzex.ai (Kian's course login; he said it may be created by Claude and destroyed
 later), run `kuma strategies list --output catalog.json`, set the real Strategy Group id/version in requirement.md;
 (2) Anthropic key from Kian (he gives it when asked), live preflight with a follow-up question; (3) 10 official runs
 (`KUMA_MAX_STEPS=3`), save results/run_<id>-case.json and run_<id>.json, publish redacted evidence under
