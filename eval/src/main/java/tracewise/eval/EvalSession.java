@@ -9,9 +9,9 @@ import io.opentelemetry.context.Scope;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import tracewise.agent.AssistantAnswer;
 import tracewise.agent.AssistantContext;
 import tracewise.agent.TraceStep;
@@ -85,7 +85,6 @@ final class EvalSession {
         Span agent = tracer == null ? Span.getInvalid()
                 : tracer.spanBuilder("invoke_agent tracewise-assistant").startSpan();
         agent.setAttribute("gen_ai.operation.name", "invoke_agent");
-        agent.setAttribute("gen_ai.agent.name", "TraceWise analyst assistant");
         model.use(tracer);
         try (Scope ignored = agent.makeCurrent()) {
             AssistantAnswer answer = facade.ask(input, AssistantContext.NONE);
@@ -114,8 +113,8 @@ final class EvalSession {
     /** An executed tool call, from the agent's own record of its arguments and result. */
     private static void toolSpan(Tracer tracer, TraceStep step) {
         Span tool = tracer.spanBuilder("execute_tool " + step.toolName())
-                .setStartTimestamp(System.nanoTime() - TimeUnit.MILLISECONDS.toNanos(step.durationMs()),
-                        TimeUnit.NANOSECONDS)
+                // shortcut: the step records its duration, not its start, so it is placed to end now on the wall clock
+                .setStartTimestamp(Instant.now().minusMillis(step.durationMs()))
                 .startSpan();
         tool.setAttribute("gen_ai.operation.name", "execute_tool");
         tool.setAttribute("gen_ai.tool.name", step.toolName());

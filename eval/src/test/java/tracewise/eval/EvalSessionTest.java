@@ -14,6 +14,7 @@ import java.io.PrintWriter;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -165,6 +166,54 @@ class EvalSessionTest {
         assertTrue(attr(tools.get(0), "gen_ai.tool.call.arguments").contains("C1037"));
         assertFalse(attr(tools.get(0), "gen_ai.tool.call.result").isBlank());
         assertTrue(spans.stream().anyMatch(s -> "invoke_agent".equals(attr(s, "gen_ai.operation.name"))));
+    }
+
+    /** The attribute keys KUMA 0.7.5 keeps (kuma/evidence/trace_mapping.py); any other key is dropped as not allowlisted. */
+    static boolean keptByKuma(String key) {
+        return Set.of("gen_ai.operation.name", "gen_ai.provider.name", "gen_ai.request.model", "gen_ai.response.model",
+                "gen_ai.system", "gen_ai.tool.name", "gen_ai.tool.type", "gen_ai.tool.call.id",
+                "gen_ai.tool.call.arguments", "gen_ai.tool.call.result",
+                "gen_ai.input.messages", "gen_ai.output.messages").contains(key) // model content, mapped separately
+                || key.startsWith("gen_ai.usage.") || key.startsWith("gen_ai.latency.")
+                || key.startsWith("gen_ai.token.usage.");
+    }
+
+    @Test
+    void everySpanAttributeIsOneKumaKeeps() throws Exception {
+        // Stage 3 retest: all 30 official Inputs lost one attribute (trace_attribute_not_allowlisted), so every trace was partial
+        model.then(AgentRunnerTest.toolCall("account_history", "{\"account_id\":\"C1037\"}"))
+                .then(AgentRunnerTest.answer(ANSWER.formatted("C1037 received four cash deposits.")));
+        var exporter = InMemorySpanExporter.create();
+        EvalTrace trace = EvalTrace.forTest(exporter);
+
+        session().answer("Why is C1037 risky?", trace);
+        trace.delivered();
+
+        for (SpanData span : exporter.getFinishedSpanItems()) {
+            span.getAttributes().forEach((key, value) ->
+                    assertTrue(keptByKuma(key.getKey()), span.getName() + " has " + key.getKey()));
+        }
+    }
+
+    @Test
+    void aToolSpanLiesInsideItsAgentSpanOnTheWallClock() throws Exception {
+        // Stage 3 retest: tool spans were timed with System.nanoTime(), which is not epoch time (start in 1970)
+        model.then(AgentRunnerTest.toolCall("account_history", "{\"account_id\":\"C1037\"}"))
+                .then(AgentRunnerTest.answer(ANSWER.formatted("C1037 received four cash deposits.")));
+        var exporter = InMemorySpanExporter.create();
+        EvalTrace trace = EvalTrace.forTest(exporter);
+
+        session().answer("Why is C1037 risky?", trace);
+        trace.delivered();
+
+        List<SpanData> spans = exporter.getFinishedSpanItems();
+        SpanData agent = spans.stream().filter(s -> "invoke_agent".equals(attr(s, "gen_ai.operation.name")))
+                .findFirst().orElseThrow();
+        SpanData tool = spans.stream().filter(s -> "execute_tool".equals(attr(s, "gen_ai.operation.name")))
+                .findFirst().orElseThrow();
+        assertTrue(tool.getStartEpochNanos() >= agent.getStartEpochNanos(), "tool starts after the agent");
+        assertTrue(tool.getEndEpochNanos() <= agent.getEndEpochNanos(), "tool ends before the agent");
+        assertTrue(tool.getStartEpochNanos() <= tool.getEndEpochNanos());
     }
 
     @Test

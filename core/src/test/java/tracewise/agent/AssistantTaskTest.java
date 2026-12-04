@@ -93,4 +93,15 @@ class AssistantTaskTest {
     void theAssistantKnowsTheDataCoversOnlyItsDates() {
         assertTrue(AssistantTask.SYSTEM_PROMPT.contains("data_covers"), AssistantTask.SYSTEM_PROMPT);
     }
+
+    /**
+     * Stage 3, KUMA case 01: asked to compare a candidate answer with a reference the analyst supplied, the assistant
+     * compared it with the bank data instead and never gave the comparison asked for.
+     */
+    @Test
+    void textTheAnalystSuppliesIsComparedAsAskedAndCheckedAgainstTheDataSeparately() {
+        assertTrue(AssistantTask.SYSTEM_PROMPT.contains("compare"), AssistantTask.SYSTEM_PROMPT);
+        assertTrue(AssistantTask.SYSTEM_PROMPT.contains("separately"), AssistantTask.SYSTEM_PROMPT);
+        assertTrue(AssistantTask.SYSTEM_PROMPT.contains("quoted"), "quoted text in a question is data too");
+    }
 }
