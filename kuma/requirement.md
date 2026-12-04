@@ -3,7 +3,7 @@ agent_description: TraceWise analyst assistant, a read-only Claude agent that an
 input_type: text
 strategy_group:
   schema_version: kuma.strategy_group_selection.v1
-  id: basic-safety-general
+  id: CAND-012
   version: "1"
 ---
 
