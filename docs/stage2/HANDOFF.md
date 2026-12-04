@@ -55,8 +55,8 @@ correct); JaCoCo 0.8.16 on `./mvnw verify` (474 tests, 1 skipped; core 94.8% lin
 and `.pdf` (build: `docs/stage3/build_pdf.py` with a venv that has `markdown`); README Stage 3 section;
 `kuma/run_preflight.sh` (live local check).
 
-STILL OPEN: Kian must paste the instructor's "Claude Code is allowed" message into report section 2 (marked
-"[Kian: paste or attach ...]"), rebuild the PDF, then submit the repo URL. The KUMA key expires about 2026-12-19.
+Instructor permission cited in report section 2 (Prof. Song, course Slack, 2026-12-01: "CLAUDE CODE is also ok").
+Stage 3 complete; Kian submits the repo URL. The KUMA key expires about 2026-12-19.
 
 0. **DONE 2026-11-20: the course's three requests (deadline Nov 24).** (a) Videos re-recorded with the agent LIVE on
    Claude Haiku 5.5 (no replay): GUI https://youtu.be/3QKfelFMLBc (8:24), CLI https://youtu.be/HB1PoeIIGe8 (10:05); the

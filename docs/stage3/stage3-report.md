@@ -84,9 +84,10 @@ the published copies are under `docs/stage3/evidence/`.
 
 # 2. Collaboration with the coding agent
 
-**Claude Code instead of Codex.** The instructions make Codex mandatory. The instructor told the class that Claude
-Code may be used instead (Kian relayed this on 2026-12-04, "he said we can also use claude code").
-**[Kian: paste or attach the instructor's message here before submitting.]** All Stage 3 code, tests and
+**Claude Code instead of Codex.** The instructions make Codex mandatory. Professor Song allowed Claude Code instead,
+on the course Slack on 2026-12-01. A student asked whether Claude Code could be used for the review and KUMA
+connection step, and the reply was "CLAUDE CODE is also ok". Later the same day, answering whether Cursor could be
+used, he wrote "you need Codex or Claude Code". All Stage 3 code, tests and
 evaluation runs were done by Claude Code in one session, with Kian making the decisions
 about accounts, keys and scope. The excerpts below are copied from that session; keys and the course password are
 removed. Each one says how the work was checked.
